@@ -11,6 +11,7 @@ in
     {
       imports = with inputs.self.modules.homeManager; [
         shell
+        cli-tools
       ];
       home.username = "${username}";
       home.packages = with pkgs; [

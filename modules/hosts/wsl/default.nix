@@ -26,6 +26,8 @@
           # Clipboard passthrough to Windows
           environment.systemPackages = [ pkgs.wl-clipboard ];
 
+          nixpkgs.config.allowUnfree = true;
+
           nix.settings.experimental-features = [
             "nix-command"
             "flakes"
