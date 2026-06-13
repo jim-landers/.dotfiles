@@ -12,12 +12,13 @@ in
       imports = with inputs.self.modules.homeManager; [
         shell
         cli-tools
+        lsps
       ];
       home.username = "${username}";
       home.packages = with pkgs; [
         asciiquarium
-		direnv
+        direnv
       ];
-	  home.stateVersion = "25.11";
+      home.stateVersion = "25.11";
     };
 }
