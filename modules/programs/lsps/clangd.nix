@@ -3,5 +3,10 @@
     { pkgs, ... }:
     {
       home.packages = [ pkgs.clang-tools ];
+
+      home.file.".clang-format".text = ''
+        ---
+        IndentWidth: 4
+      '';
     };
 }

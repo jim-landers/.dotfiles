@@ -115,6 +115,7 @@ local mason_lsps = {
 -- LSPs provided by the system (e.g. via Nix) — not installed by Mason
 local system_lsps = {
 	"nixd",
+	"clangd",
 }
 
 if not is_nixos then

@@ -30,7 +30,10 @@
             "sd_mod"
           ];
           boot.initrd.kernelModules = [ ];
-          boot.kernelModules = [ "kvm-intel" ];
+          boot.kernelModules = [
+            "kvm-intel"
+            "hci_vhci"
+          ];
           boot.extraModulePackages = [ ];
 
           fileSystems."/" = {
@@ -60,6 +63,10 @@
           networking.hostName = "betelgeuse";
           networking.networkmanager.enable = true;
           programs.nm-applet.enable = true;
+
+          # Bluetooth
+          hardware.bluetooth.enable = true;
+          virtualisation.libvirtd.enable = true;
 
           # Locale
           time.timeZone = "America/Los_Angeles";
