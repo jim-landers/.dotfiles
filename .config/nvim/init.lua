@@ -22,28 +22,6 @@ vim.keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right win
 vim.keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
 vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
 --
-local lazygit_toggle = function()
-	local buf = vim.api.nvim_create_buf(false, true)
-	local width = math.floor(vim.o.columns * 0.9)
-	local height = math.floor(vim.o.lines * 0.9)
-	vim.api.nvim_open_win(buf, true, {
-		relative = "editor",
-		width = width,
-		height = height,
-		col = math.floor((vim.o.columns - width) / 2),
-		row = math.floor((vim.o.lines - height) / 2),
-		style = "minimal",
-		border = "rounded",
-	})
-	vim.fn.jobstart("lazygit", {
-		term = true,
-		on_exit = function()
-			vim.api.nvim_buf_delete(buf, { force = true })
-		end,
-	})
-	vim.cmd("startinsert")
-end
-vim.keymap.set("n", "<leader>gg", lazygit_toggle, { desc = "LazyGit" })
 
 -- Terminal Mode Binds
 vim.keymap.set("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
@@ -55,7 +33,12 @@ vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move line up" })
 -- This should be fairly reliable ¯\_(ツ)_/¯
 local is_nixos = vim.fn.filereadable("/etc/NIXOS") == 1
 
--- Plugin setup and binds
+-- My Plugins
+if vim.fn.executable("lazygit") == 1 then
+	require("plugins.lazygit")
+end
+
+-- External plugins setup and binds
 local plugins = {
 	{ src = "https://github.com/neovim/nvim-lspconfig" },
 	{ src = "https://github.com/vague-theme/vague.nvim" },
@@ -66,15 +49,11 @@ local plugins = {
 	{ src = "https://github.com/sphamba/smear-cursor.nvim" },
 }
 
-if not is_nixos then
-	vim.list_extend(plugins, {
-		{ src = "https://github.com/mason-org/mason.nvim" },
-		{ src = "https://github.com/mason-org/mason-lspconfig.nvim" },
-		{ src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
-	})
-end
-
 vim.pack.add(plugins)
+
+require("lsp").setup(is_nixos)
+vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format, { desc = "[L]anguage [F]ormat" })
+vim.keymap.set("v", "<leader>lf", vim.lsp.buf.format, { desc = "[L]anguage [F]ormat" })
 
 vim.cmd("colorscheme vague")
 -- Tmux in Windows Terminal does not work with colors well unless this is set.
@@ -99,79 +78,17 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 	end,
 })
 
--- LSPs managed by Mason (downloaded tools)
-local mason_lsps = {
-	-- Go
-	"gopls",
-	-- Lua
-	"lua_ls",
-	"stylua",
-	-- Python
-	"basedpyright",
-	-- TypeScript
-	"vtsls",
-}
-
--- LSPs provided by the system (e.g. via Nix) — not installed by Mason
-local system_lsps = {
-	"nixd",
-}
-
-if not is_nixos then
-	require("mason").setup()
-	require("mason-lspconfig").setup()
-	require("mason-tool-installer").setup({
-		ensure_installed = mason_lsps,
-	})
-end
-
-local all_lsps = {}
-vim.list_extend(all_lsps, mason_lsps)
-vim.list_extend(all_lsps, system_lsps)
-vim.lsp.enable(all_lsps)
-
-vim.lsp.config("nixd", {
-	cmd = { "nixd" },
-	filetypes = { "nix" },
-	settings = {
-		nixd = {
-			nixpkgs = {
-				expr = "import <nixpkgs> { }",
-			},
-			formatting = {
-				command = { "nixfmt" },
-			},
-		},
-	},
-})
-
--- All this does is fix vim config lua errors/warnings
--- See: https://github.com/neovim/neovim/issues/21686
-vim.lsp.config("lua_ls", {
-	settings = {
-		Lua = {
-			runtime = { version = "LuaJIT" },
-			diagnostics = { globals = { "vim", "require" } },
-			workspace = { library = vim.api.nvim_get_runtime_file("", true) },
-			telemetry = { enable = false },
-		},
-	},
-})
-
-vim.keymap.set("n", "<leader>lf", vim.lsp.buf.format, { desc = "[L]anguage [F]ormat" })
-
 require("mini.statusline").setup()
 
-require('mini.completion').setup({})
+require("mini.completion").setup({})
 
 require("mini.pairs").setup()
 
 require("mini.pick").setup({
 	source = {
-		command = vim.fn.executable('rg') == 1
-			and { 'rg', '--files', '--hidden', '--no-ignore' }
-			or  { 'find', '.', '-type', 'f' }
-  },
+		command = vim.fn.executable("rg") == 1 and { "rg", "--files", "--hidden", "--no-ignore" }
+			or { "find", ".", "-type", "f" },
+	},
 })
 vim.keymap.set("n", "<leader>sh", ":Pick help<CR>", { desc = "[S]earch [H]elp" })
 vim.keymap.set("n", "<leader>sf", ":Pick files<CR>", { desc = "[S]earch [F]iles" })
@@ -283,7 +200,7 @@ gs.setup({
 		use_focus = true,
 	},
 	current_line_blame_formatter = "<author>, <author_time:%R> - <summary>",
-	sign_priority = 6,
+	sign_priority = 10,
 	update_debounce = 100,
 	status_formatter = nil, -- Use default
 	max_file_length = 40000, -- Disable if file is longer than this (in lines)
@@ -294,7 +211,6 @@ gs.setup({
 		row = 0,
 		col = 1,
 	},
-	-- Keymaps set below here
 })
 
 gs.setup({
@@ -358,6 +274,7 @@ gs.setup({
 
 		-- Toggles
 		map("n", "<leader>tb", gitsigns.toggle_current_line_blame, { desc = "Git [T]oggle Line [B]lame" })
+		map("n", "<leader>ts", gitsigns.toggle_signs, { desc = "Git [T]oggle [S]igns" })
 		map("n", "<leader>tw", gitsigns.toggle_word_diff, { desc = "Git [T]oggle Word [D]iff" })
 
 		-- Text object
