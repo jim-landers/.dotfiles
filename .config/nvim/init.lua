@@ -26,6 +26,9 @@ vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper win
 -- Terminal Mode Binds
 vim.keymap.set("t", "<C-x>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+-- Insert Mode Binds
+vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit insert mode" })
+
 -- Visual Mode Binds
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move line down" })
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move line up" })
@@ -76,6 +79,13 @@ vim.api.nvim_create_autocmd("InsertLeave", {
 	callback = function()
 		require("smear_cursor").enabled = true
 	end,
+})
+
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+  pattern = "*.log",
+  callback = function()
+    vim.bo.filetype = "log"
+  end,
 })
 
 require("mini.statusline").setup()
@@ -252,7 +262,7 @@ gs.setup({
 			gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
 		end, { desc = "Git [H]unk [R]eset" })
 
-		map("n", "<leadef>hS", gitsigns.stage_buffer, { desc = "Git [H]unk [S]tage Buffer" })
+		map("n", "<leader>hS", gitsigns.stage_buffer, { desc = "Git [H]unk [S]tage Buffer" })
 		map("n", "<leader>hR", gitsigns.reset_buffer, { desc = "Git [H]unk [R]eset Buffer" })
 		map("n", "<leader>hp", gitsigns.preview_hunk, { desc = "Git [H]unk [P]review" })
 		map("n", "<leader>hi", gitsigns.preview_hunk_inline, { desc = "Git [H]unk Preview [I]nline" })
